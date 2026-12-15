@@ -63,7 +63,7 @@ jobs:
         SUPPORT_EMAIL: support@example.com
   docker-image:
     name: docker-image
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
     needs:
@@ -106,7 +106,10 @@ jobs:
         docker run -d --name smoke-ws --network container:smoke-app "$image" node websocket/server.js
         for url in http://127.0.0.1:3000/api/health/db http://127.0.0.1:3002/health; do
           for attempt in {1..30}; do
-            if docker exec smoke-app node -e 'fetch(process.argv[1],{redirect:"manual",signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))' "$url"; then
+            if docker exec smoke-app node -e '
+              fetch(process.argv[1],{redirect:"manual",signal:AbortSignal.timeout(3000)})
+                .then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))
+            ' "$url"; then
               break
             fi
             if [ "$attempt" = 30 ]; then echo "Runtime smoke check failed: $url"; exit 1; fi
@@ -148,7 +151,7 @@ jobs:
         compression-level: 0
   gyrus-runtime-smoke:
     name: Runtime smoke
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-24.04-arm
     permissions:
       contents: read
     needs:
@@ -190,7 +193,10 @@ jobs:
         docker run -d --name smoke-ws --network container:smoke-app "$image" node websocket/server.js
         for url in http://127.0.0.1:3000/api/health/db http://127.0.0.1:3002/health; do
           for attempt in {1..30}; do
-            if docker exec smoke-app node -e 'fetch(process.argv[1],{redirect:"manual",signal:AbortSignal.timeout(3000)}).then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))' "$url"; then
+            if docker exec smoke-app node -e '
+              fetch(process.argv[1],{redirect:"manual",signal:AbortSignal.timeout(3000)})
+                .then(r=>process.exit(r.status===200?0:1)).catch(()=>process.exit(1))
+            ' "$url"; then
               break
             fi
             if [ "$attempt" = 30 ]; then echo "Runtime smoke check failed: $url"; exit 1; fi
